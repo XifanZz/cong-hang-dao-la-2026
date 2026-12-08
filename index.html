@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从夯到拉 · 2026番剧排行</title>
+<style>
+/* SECTION: base */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0e1116;--panel:#171c24;--panel2:#1e2530;--line:#2a3342;
+  --text:#e8edf4;--muted:#93a0b4;--accent:#5aa7ff;
+  --t1:#ff4d4f;--t2:#ff9838;--t3:#ffd23e;--t4:#4fc978;--t5:#5b8def;--t6:#9a6bff;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5;min-height:100vh}
+img{max-width:100%;display:block}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:none}
+.wrap{max-width:1280px;margin:0 auto;padding:16px clamp(12px,3vw,28px) 60px}
+/* SECTION: header */
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:10px 0 16px}
+.logo{font-size:clamp(20px,3.4vw,30px);font-weight:800;letter-spacing:1px}
+.logo .h{color:var(--t1)}.logo .l{color:var(--t6)}
+.logo small{display:block;font-size:12px;font-weight:400;color:var(--muted);letter-spacing:2px}
+.libswitch{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;min-width:0}
+.libswitch button{padding:9px 18px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap;min-height:44px}
+.libswitch button.on{background:var(--accent);color:#08111f}
+.topacts{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:13px;color:var(--text);min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#08111f;font-weight:700}
+.btn.danger:hover{border-color:var(--t1);color:var(--t1)}
+/* SECTION: stats */
+.stats{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--muted);font-size:13px;padding:0 2px 14px}
+.stats b{color:var(--text)}
+.progressbar{flex:1 1 160px;min-width:120px;height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;align-self:center}
+.progressbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--t6),var(--t1));border-radius:99px;transition:width .3s}
+/* SECTION: board */
+.board{display:flex;flex-direction:column;gap:10px}
+.tier{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:118px}
+.tier-label{flex:0 0 clamp(72px,10vw,110px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 6px;font-weight:800;font-size:clamp(15px,2vw,20px);color:#0d1117;text-align:center}
+.tier-label small{font-size:10px;font-weight:600;opacity:.75;letter-spacing:1px}
+.tier[data-tier="S"] .tier-label{background:var(--t1)}
+.tier[data-tier="A"] .tier-label{background:var(--t2)}
+.tier[data-tier="B"] .tier-label{background:var(--t3)}
+.tier[data-tier="C"] .tier-label{background:var(--t4)}
+.tier[data-tier="D"] .tier-label{background:var(--t5)}
+.tier[data-tier="E"] .tier-label{background:var(--t6)}
+.tier-drop{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;padding:10px;min-width:0;transition:background .15s}
+.tier-drop.over{background:rgba(90,167,255,.12);outline:2px dashed var(--accent);outline-offset:-4px}
+.tier-empty{color:var(--muted);font-size:12px;align-self:center;padding:6px;user-select:none}
+/* SECTION: cards */
+.card{position:relative;width:86px;border-radius:9px;overflow:hidden;background:var(--panel2);border:2px solid transparent;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;flex:0 0 auto;transition:transform .12s,border-color .12s}
+.card:hover{transform:translateY(-2px)}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(90,167,255,.3)}
+.card.dragging{opacity:.35}
+.card .ph{aspect-ratio:2/3;width:100%;object-fit:cover;background:#232b38}
+.card .fallback{aspect-ratio:2/3;width:100%;display:flex;align-items:center;justify-content:center;padding:6px;font-size:11px;text-align:center;color:var(--muted);background:linear-gradient(160deg,#232b38,#1a212c)}
+.card .cap{font-size:10px;line-height:1.3;padding:4px 5px;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:30px}
+.card .mv{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:7px;background:rgba(10,14,20,.72);color:#fff;font-size:12px;display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.card.sel .mv{display:flex}
+.ghost{position:fixed;z-index:99;pointer-events:none;width:86px;border-radius:9px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.55);transform:translate(-50%,-60%) rotate(3deg);opacity:.92}
+.drop-indicator{width:4px;align-self:stretch;border-radius:4px;background:var(--accent);flex:0 0 auto}
+/* SECTION: pool */
+.poolsec{margin-top:22px}
+.poolhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
+.poolhead h2{font-size:16px;font-weight:700}
+.poolhead .hint{color:var(--muted);font-size:12px}
+.searchbox{margin-left:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--text);font-size:14px;width:min(240px,100%);min-height:40px}
+.searchbox:focus{outline:none;border-color:var(--accent)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:130px;transition:background .15s}
+.pool.over{background:rgba(90,167,255,.12);outline:2px dashed var(--accent);outline-offset:-4px}
+.pool .tier-empty{padding:20px 6px}
+/* SECTION: picker */
+.picker{position:fixed;z-index:120;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px;display:none;flex-direction:column;gap:4px;box-shadow:0 14px 40px rgba(0,0,0,.6);min-width:150px}
+.picker.show{display:flex}
+.picker button{text-align:left;padding:9px 12px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:8px;min-height:40px}
+.picker button:hover{background:rgba(90,167,255,.15)}
+.picker .dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+.picker .pt{font-size:11px;color:var(--muted);padding:4px 12px 2px}
+/* SECTION: modal & toast */
+.mask{position:fixed;inset:0;background:rgba(5,8,12,.7);z-index:150;display:none;align-items:center;justify-content:center;padding:20px}
+.mask.show{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:420px;width:100%}
+.modal h3{font-size:16px;margin-bottom:10px}
+.modal p{color:var(--muted);font-size:13px;margin-bottom:16px}
+.modal .row{display:flex;gap:8px;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 18px;border-radius:99px;font-size:13px;z-index:200;transition:transform .25s;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+footer.credits{margin-top:26px;color:var(--muted);font-size:12px;text-align:center}
+footer.credits a{color:var(--accent);text-decoration:none}
+/* SECTION: responsive */
+@media (max-width:640px){
+  .card{width:72px}
+  .ghost{width:72px}
+  .tier{min-height:100px}
+  .topacts{margin-left:0;width:100%}
+  .searchbox{margin-left:0;flex:1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- SECTION: header -->
+  <header class="top">
+    <div class="logo"><span class="h">从夯</span>到<span class="l">拉</span><small>2026 番剧排行</small></div>
+    <nav class="libswitch" id="libswitch" aria-label="番剧库切换"></nav>
+    <div class="topacts">
+      <button class="btn" id="btn-shuffle" type="button">🎲 随机打乱</button>
+      <button class="btn danger" id="btn-reset" type="button">↩ 重置本库</button>
+      <button class="btn primary" id="btn-export" type="button">🖼 导出排行图</button>
+    </div>
+  </header>
+  <!-- SECTION: stats -->
+  <div class="stats">
+    <span>共 <b id="st-total">0</b> 部</span>
+    <span>已排 <b id="st-done">0</b> 部</span>
+    <span>待排 <b id="st-left">0</b> 部</span>
+    <div class="progressbar"><i id="st-bar"></i></div>
+  </div>
+  <!-- SECTION: board -->
+  <main class="board" id="board"></main>
+  <!-- SECTION: pool -->
+  <section class="poolsec">
+    <div class="poolhead">
+      <h2>待排海报池</h2>
+      <span class="hint">拖海报进上方档位；手机可点选海报后点「⇪」选档</span>
+      <input class="searchbox" id="search" type="search" placeholder="搜索番剧名…" aria-label="搜索番剧名">
+    </div>
+    <div class="pool" id="pool" data-drop="pool"></div>
+  </section>
+  <footer class="credits">海报与条目信息来自 <a href="https://bangumi.tv" target="_blank" rel="noopener">Bangumi 番组计划</a> · 排行进度自动保存在本浏览器</footer>
+</div>
+<!-- SECTION: picker -->
+<div class="picker" id="picker" role="menu"></div>
+<!-- SECTION: modal -->
+<div class="mask" id="mask">
+  <div class="modal">
+    <h3 id="modal-title">确认操作</h3>
+    <p id="modal-text"></p>
+    <div class="row">
+      <button class="btn" id="modal-cancel" type="button">取消</button>
+      <button class="btn primary" id="modal-ok" type="button">确定</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* SECTION: data */
+const ANIME = [{"idx":0,"title":"能帮我弄干净吗","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/49/a0/562430_8dO8T.jpg","name_cn":"能帮我弄干净吗？","name":"綺麗にしてもらえますか。","date":"2026-01-05","sid":562430},{"idx":1,"title":"公主大人 接下来是“拷问”时间 第2期","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/13/79/486763_s49V9.jpg","name_cn":"公主大人“拷问”的时间到了 第二季","name":"姫様“拷問”の時間です 第2期","date":"2026-01-12","sid":486763},{"idx":2,"title":"午夜的倾心旋律","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/8d/2d/544109_U7B7C.jpg","name_cn":"午夜的倾心旋律","name":"真夜中ハートチューン","date":"2026-01-06","sid":544109},{"idx":3,"title":"我推的孩子第3期","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/92/95/517057_257ad.jpg","name_cn":"【我推的孩子】 第三季","name":"【推しの子】 第3期","date":"2026-01-14","sid":517057},{"idx":4,"title":"现在多闻是哪一面","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/67/d6/498791_26Yp3.jpg","name_cn":"现在多闻君是哪一面!?","name":"多聞くん今どっち!?","date":"2026-01-03","sid":498791},{"idx":5,"title":"靠死亡游戏混饭吃","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/0d/a2/510753_14ua5.jpg","name_cn":"靠死亡游戏混饭吃。","name":"死亡遊戯で飯を食う。","date":"2026-01-07","sid":510753},{"idx":6,"title":"咒术回战第3期","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/ab/77/472741_MqsB8.jpg","name_cn":"咒术回战 死灭回游 前篇","name":"呪術廻戦 死滅回游 前編","date":"2026-01-08","sid":472741},{"idx":7,"title":"葬送的芙莉莲 第2期","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/0b/24/515759_qA1Zc.jpg","name_cn":"葬送的芙莉莲 第二季","name":"葬送のフリーレン 第2期","date":"2026-01-16","sid":515759},{"idx":8,"title":"勇者处刑 惩罚勇者9004队服刑记录","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/7f/9b/445905_M0j2M.jpg","name_cn":"判处勇者刑 惩罚勇者9004队刑务纪录","name":"勇者刑に処す 懲罰勇者9004隊刑務記録","date":"2026-01-03","sid":445905},{"idx":9,"title":"枪神STARGAZE","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/1c/94/426100_viPSH.jpg","name_cn":"枪神 观星之人","name":"TRIGUN STARGAZE","date":"2026-01-10","sid":426100},{"idx":10,"title":"Fate/strange Fake","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/f0/51/443831_84ZQs.jpg","name_cn":"Fate/strange Fake","name":"Fate/strange Fake","date":"2026-01-03","sid":443831},{"idx":11,"title":"金牌得主第2期","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/0c/08/548818_iLSG6.jpg","name_cn":"金牌得主 第二季","name":"メダリスト 第2期","date":"2026-01-24","sid":548818},{"idx":12,"title":"古诺希亚","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/17/82/526448_ssr71.jpg","name_cn":"古诺希亚","name":"グノーシア","date":"2025-10-11","sid":526448},{"idx":13,"title":"东岛丹三郎想要成为假面骑士","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/58/51/542203_YYfsF.jpg","name_cn":"东岛丹三郎想成为假面骑士","name":"東島丹三郎は仮面ライダーになりたい","date":"2025-10-04","sid":542203},{"idx":14,"title":"异国日记","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/fe/bf/493016_Qqmf5.jpg","name_cn":"异国日记","name":"違国日記","date":"2026-01-04","sid":493016},{"idx":15,"title":"相反的你和我","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/71/50/525565_OxOv7.jpg","name_cn":"相反的你和我","name":"正反対な君と僕","date":"2026-01-11","sid":525565},{"idx":16,"title":"地狱乐第2期","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/f9/83/443446_S2n61.jpg","name_cn":"地狱乐 第二季","name":"地獄楽 第二期","date":"2026-01-11","sid":443446},{"idx":17,"title":"辉夜大小姐想让我告白通往大人的阶梯","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/9b/f5/565802_PRfRL.jpg","name_cn":"辉夜大小姐想让我告白 通往大人的阶梯","name":"かぐや様は告らせたい 大人への階段","date":"2025-12-31","sid":565802},{"idx":18,"title":"欺诈游戏","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/55/50/580133_4AttU.jpg","name_cn":"欺诈游戏","name":"LIAR GAME","date":"2026-04-06","sid":580133},{"idx":19,"title":"尖帽子的魔法工坊","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/27/ff/377130_wDU1x.jpg","name_cn":"尖帽子的魔法工房","name":"とんがり帽子のアトリエ","date":"2026-04-06","sid":377130},{"idx":20,"title":"木头风纪委员和迷你裙JK的故事","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/68/ba/551123_IkXfk.jpg","name_cn":"木头风纪委员和迷你裙JK的故事","name":"ポンコツ風紀委員とスカート丈が不適切なJKの話","date":"2026-04-06","sid":551123},{"idx":21,"title":"婚姻剧毒","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/ed/dc/590353_M0laM.jpg","name_cn":"婚姻剧毒","name":"マリッジトキシン","date":"2026-04-07","sid":590353},{"idx":22,"title":"左撇子艾伦","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/30/6c/409468_xxw82.jpg","name_cn":"左撇子艾伦","name":"左ききのエレン","date":"2026-04-07","sid":409468},{"idx":23,"title":"复制品也想谈恋爱","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/6a/a4/537722_4SIF6.jpg","name_cn":"复制品的我也会谈恋爱。","name":"レプリカだって、恋をする。","date":"2026-04-07","sid":537722},{"idx":24,"title":"请求女神让我转生成勇者的肋骨","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/c4/47/623854_02HSu.jpg","name_cn":"女神“异世界转生想成为什么”我“勇者的肋骨”","name":"女神『異世界転生何になりたいですか』俺「勇者の肋骨で」","date":"2026-04-07","sid":623854},{"idx":25,"title":"Re:从零开始的异世界生活 第4期","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/8e/70/547888_46dnk.jpg","name_cn":"Re：从零开始的异世界生活 第四季 丧失篇","name":"Re:ゼロから始める異世界生活 4th season 喪失編","date":"2026-04-08","sid":547888},{"idx":26,"title":"冰之城墙","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/93/8f/535669_4zoHG.jpg","name_cn":"冰之城墙","name":"氷の城壁","date":"2026-04-02","sid":535669},{"idx":27,"title":"石纪元第4期Part.3","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/f3/8d/508004_def4E.jpg","name_cn":"石纪元 科学与未来 第3部分","name":"Dr.STONE SCIENCE FUTURE 第3クール","date":"2026-04-02","sid":508004},{"idx":28,"title":"雾尾粉丝后援会","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/05/9a/513208_UFZ41.jpg","name_cn":"雾尾粉丝后援会","name":"霧尾ファンクラブ","date":"2026-04-02","sid":513208},{"idx":29,"title":"库兹马在家唱歌哆啰啰","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/da/69/493804_Wn16U.jpg","name_cn":"库兹马唱歌的话家里哆啰啰","name":"クジマ歌えば家ほろろ","date":"2026-04-09","sid":493804},{"idx":30,"title":"淡岛百景","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/bd/33/493724_V6lXx.jpg","name_cn":"淡岛百景","name":"淡島百景","date":"2026-04-09","sid":493724},{"idx":31,"title":"上伊那牡丹酒醉身姿似百合","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/30/1b/543360_Ru78k.jpg","name_cn":"上伊那牡丹，酒醉身姿似百合花般","name":"上伊那ぼたん、酔へる姿は百合の花","date":"2026-04-10","sid":543360},{"idx":32,"title":"朱音落语","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/71/03/576121_sqqIH.jpg","name_cn":"落语朱音","name":"あかね噺","date":"2026-04-04","sid":576121},{"idx":33,"title":"主播女孩重度依赖","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/8d/c7/606263_cpB1P.jpg","name_cn":"主播女孩重度依赖","name":"NEEDY GIRL OVERDOSE","date":"2026-04-04","sid":606263},{"idx":34,"title":"日本三国","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/e7/cf/623851_sSVfH.jpg","name_cn":"日本三国","name":"日本三國","date":"2026-04-05","sid":623851},{"idx":35,"title":"与奔跑在透明之夜的你 谈一场看不见的恋爱","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/71/44/607340_n8Rrl.jpg","name_cn":"与奔驰于透明之夜的你，谈一场看不见的恋爱。","name":"透明な夜に駆ける君と、目に見えない恋をした。","date":"2026-07-06","sid":607340},{"idx":36,"title":"世界舞动","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/e5/4e/622633_JNfJt.jpg","name_cn":"THE WORLD IS DANCING 世界在起舞","name":"ワールド イズ ダンシング","date":"2026-07-02","sid":622633},{"idx":37,"title":"碧蓝之海第3期","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/f1/bf/569116_n6dPq.jpg","name_cn":"碧蓝之海 第三季","name":"ぐらんぶる Season 3","date":"2026-07-06","sid":569116},{"idx":38,"title":"与你相恋到生命尽头","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/b3/26/541285_CYBZc.jpg","name_cn":"与你相恋到生命尽头","name":"きみが死ぬまで恋をしたい","date":"2026-07-07","sid":541285},{"idx":39,"title":"感谢对战 大小姐才不玩格斗游戏","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/a1/d3/325767_u3pvR.jpg","name_cn":"感谢对战。 ～大小姐才不玩格斗游戏～","name":"対ありでした。 ～お嬢さまは格闘ゲームなんてしない～","date":"2026-07-07","sid":325767},{"idx":40,"title":"新攻壳机动队","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/7e/10/496276_Qeu06.jpg","name_cn":"攻壳机动队 THE GHOST IN THE SHELL","name":"攻殻機動隊 THE GHOST IN THE SHELL","date":"2026-07-07","sid":496276},{"idx":41,"title":"Clevatess第2期","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/1a/a0/585820_NpfLN.jpg","name_cn":"Clevatess II-魔兽之王与虚假的勇者传承-","name":"クレバテスⅡ-魔獣の王と偽りの勇者伝承-","date":"2026-07-08","sid":585820},{"idx":42,"title":"雷霆三人行","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/7f/48/625215_HwhCa.jpg","name_cn":"雷霆三人行","name":"サンダー3","date":"2026-07-08","sid":625215},{"idx":43,"title":"幼女战记第2期","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/45/a6/339515_OTG2O.jpg","name_cn":"幼女战记 第二季","name":"幼女戦記Ⅱ","date":"2026-07-08","sid":339515},{"idx":44,"title":"令和的斑小姐","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/29/c5/614594_f5Szx.jpg","name_cn":"令和妖神斑小姐","name":"令和のダラさん","date":"2026-07-02","sid":614594},{"idx":45,"title":"BanG Dream!YUME∞MITA","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/1c/e4/583729_KxOZV.jpg","name_cn":"BanG Dream! YUME∞MITA","name":"BanG Dream! ゆめ∞みた","date":"2026-07-02","sid":583729},{"idx":46,"title":"躲在超市后门抽烟的两人","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/6f/42/571784_leRlL.jpg","name_cn":"在超市后门吸烟的二人","name":"スーパーの裏でヤニ吸うふたり","date":"2026-07-09","sid":571784},{"idx":47,"title":"尼古喵喵","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/6a/b3/622206_dpWcC.jpg","name_cn":"尼古喵喵","name":"ヤニねこ","date":"2026-07-02","sid":622206},{"idx":48,"title":"擅长逃跑的殿下第2期","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/5d/00/517106_Il9mk.jpg","name_cn":"擅长逃跑的殿下 第二季","name":"逃げ上手の若君 第二期","date":"2026-07-17","sid":517106},{"idx":49,"title":"画完这个再去死","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/8b/c0/545917_GoNvI.jpg","name_cn":"画完这个再去死","name":"これ描いて死ね","date":"2026-07-03","sid":545917},{"idx":50,"title":"死神 千年血战篇Part.4 祸进谭","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/ad/f9/530725_CAqWC.jpg","name_cn":"死神 千年血战篇-祸进谭-","name":"BLEACH 千年血戦篇-禍進譚-","date":"2026-07-25","sid":530725},{"idx":51,"title":"猫与龙","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/c5/16/538760_T0rxN.jpg","name_cn":"猫与龙","name":"猫と竜","date":"2026-07-04","sid":538760},{"idx":52,"title":"穹庐下的魔女","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/28/41/552533_E9DF9.jpg","name_cn":"穹庐下的魔女","name":"天幕のジャードゥーガル","date":"2026-07-04","sid":552533},{"idx":53,"title":"GrowUpShow向日葵马戏团","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/0c/cf/570583_d3QZD.jpg","name_cn":"Grow Up Show ～向日葵马戏团～","name":"グロウアップショウ ～ひまわりのサーカス団～","date":"2026-07-04","sid":570583},{"idx":54,"title":"花织同学转生后还是想干架","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/59/84/587109_uryz6.jpg","name_cn":"花织即使是转生也想打架","name":"花織さんは転生しても喧嘩がしたい","date":"2026-07-11","sid":587109},{"idx":56,"title":"炒翻天","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/27/b5/615835_kEUex.jpg","name_cn":"炒翻天","name":"鉄鍋のジャン！","date":"2026-07-05","sid":615835},{"idx":57,"title":"二十世纪电气目录","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/ce/3a/255209_9w0tU.jpg","name_cn":"二十世纪电气目录","name":"二十世紀電氣目録-ユーレカ・エヴリカ-","date":"2026-07-05","sid":255209},{"idx":58,"title":"超超超超喜欢你的100个女孩子 第3期","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/96/f8/598058_R7dl3.jpg","name_cn":"超超超超超喜欢你的100个女朋友 第三季","name":"君のことが大大大大大好きな100人の彼女 第3期","date":"2026-07-05","sid":598058},{"idx":59,"title":"无职转生第3期","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/1f/9e/501963_bXlEP.jpg","name_cn":"无职转生 第三季 ～到了异世界就拿出真本事～","name":"無職転生Ⅲ ～異世界行ったら本気だす～","date":"2026-07-04","sid":501963},{"idx":60,"title":"再见 拉拉","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/18/af/495291_9WuBW.jpg","name_cn":"再见菈菈","name":"さよならララ","date":"2026-07-05","sid":495291},{"idx":61,"title":"你好 我是受心上人所托来做恋爱药的魔女","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/73/99/624923_4u99L.jpg","name_cn":"你好，我是受心上人所托来做恋爱药的魔女。","name":"どうも、好きな人に惚れ薬を依頼された魔女です。","date":"2026-10-05","sid":624923},{"idx":62,"title":"乱世千金倪亚‧利斯顿","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/c6/8d/624085_5dXDL.jpg","name_cn":"乱世千金倪亚‧利斯顿转生为娇弱千金的弑神武人华丽无双录","name":"凶乱令嬢ニア・リストン 病弱令嬢に転生した神殺しの武人の華麗なる無双録","date":"2026-10-06","sid":624085},{"idx":63,"title":"弹珠汽水瓶里的千岁同学Part.2","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/83/49/584847_5nM0F.jpg","name_cn":"弹珠汽水瓶里的千岁同学 第2部分","name":"千歳くんはラムネ瓶のなか 第2クール","date":"2026-10-13","sid":584847},{"idx":64,"title":"开始成为世界最强的魔女","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/89/fc/646154_uQi81.jpg","name_cn":"世界最强的魔女，就此开始","name":"世界最強の魔女、始めました","date":"2026-10-07","sid":646154},{"idx":65,"title":"兽王武神丹帝拜恩","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/3b/a5/657778_7HXP5.jpg","name_cn":"兽王武神丹帝拜恩","name":"獣王武神ダンデヴァイン","date":"2026-10-07","sid":657778},{"idx":66,"title":"FX战士久留美","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/d3/99/622288_nmbC3.jpg","name_cn":"FX战士久留美","name":"FX戦士くるみちゃん","date":"2026-10-01","sid":622288},{"idx":68,"title":"铁旅邂逅铁道少女","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/b6/e8/590553_Xz5PO.jpg","name_cn":"铁旅！meet with 铁道少女","name":"てつりょー！meet with 鉄道むすめ","date":"2026-10-08","sid":590553},{"idx":69,"title":"药屋少女的呢喃第3期","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/55/e2/568244_e64dA.jpg","name_cn":"药屋少女的呢喃 第三季","name":"薬屋のひとりごと 第3期","date":"2026-10-02","sid":568244},{"idx":70,"title":"某暗部的少女共栖","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/1c/9b/537738_6rr67.jpg","name_cn":"某暗部的少女共栖","name":"とある暗部の少女共棲","date":"2026-10-09","sid":537738},{"idx":71,"title":"罗梅莉亚战记","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/dc/f7/511936_XDkXO.jpg","name_cn":"罗梅莉亚战记","name":"ロメリア戦記","date":"2026-10-05","sid":511936},{"idx":72,"title":"僵尸搜寻中","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/9e/00/586255_FcfsN.jpg","name_cn":"僵尸搜寻中","name":"#ゾンビさがしてます","date":"2026-10-03","sid":586255},{"idx":73,"title":"脑洞学生会","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/17/c7/554779_oPitO.jpg","name_cn":"学生会也有洞！","name":"生徒会にも穴はある！","date":"2026-10-03","sid":554779},{"idx":74,"title":"新 乱马1/2第3期","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/7a/49/637802_YVTam.jpg","name_cn":"乱马1/2 第三季","name":"らんま1/2 第3期","date":"2026-10-03","sid":637802},{"idx":75,"title":"顶点武装VERTEX FORCE","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/42/ae/636512_oOtDt.jpg","name_cn":"至高之力","name":"バーテックスフォース","date":"2026-10-03","sid":636512},{"idx":76,"title":"战车椅子","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/94/c9/636023_iF8j7.jpg","name_cn":"战车椅子","name":"TANK CHAIR-戦車椅子-","date":"2026-10-04","sid":636023},{"idx":77,"title":"黑暗召唤师在地下恋爱中","friends":false,"img":"https://lain.bgm.tv/pic/cover/l/9e/b5/630160_tL25y.jpg","name_cn":"黑暗召唤师在地下恋爱中","name":"ダークサモナーとデキている","date":"2026-10-04","sid":630160},{"idx":78,"title":"JOJO奇妙冒险 飙马野郎","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/31/06/551918_k5ppS.jpg","name_cn":"飙马野郎 JOJO的奇妙冒险 第一赛段","name":"スティール・ボール・ラン ジョジョの奇妙な冒険 1st STAGE","date":"2026-03-19","sid":551918},{"idx":79,"title":"赛博朋克边缘行者2","friends":true,"img":"https://lain.bgm.tv/pic/cover/l/db/94/513878_5f77g.jpg","name_cn":"赛博朋克：边缘行者 2","name":"Cyberpunk: Edgerunners 2","date":"2026-10-20","sid":513878}];
+const TIERS = [
+  {id:"S",name:"夯",sub:"年度神作",color:"#ff4d4f"},
+  {id:"A",name:"顶级",sub:"强烈推荐",color:"#ff9838"},
+  {id:"B",name:"人上人",sub:"值得一看",color:"#ffd23e"},
+  {id:"C",name:"NPC",sub:"中规中矩",color:"#4fc978"},
+  {id:"D",name:"拉",sub:"不太行",color:"#5b8def"},
+  {id:"E",name:"拉完了",sub:"避雷预警",color:"#9a6bff"}
+];
+const LIBS = [
+  {id:"mine",name:"我的 2026 看番"},
+  {id:"friends",name:"和朋友共同看过"}
+];
+function libFilter(l){ return l.id==="friends" ? (a=>a.friends) : (a=>true); }
+/* SECTION: state */
+const LS_KEY = "cong-hang-dao-la-2026-v1";
+let state = loadState();
+let curLib = state.curLib && LIBS.some(l=>l.id===state.curLib) ? state.curLib : "mine";
+let selIdx = null;          // 当前点选的番剧 idx
+let dragIdx = null;         // 拖拽中的番剧 idx
+let searchTerm = "";
+function blankLayout(){ const o={pool:[]}; TIERS.forEach(t=>o[t.id]=[]); return o; }
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){ const s = JSON.parse(raw); if(s && s.layouts) return s; }
+  }catch(e){}
+  const s = {curLib:"mine",layouts:{}};
+  LIBS.forEach(l=>{ s.layouts[l.id]=blankLayout(); s.layouts[l.id].pool = ANIME.filter(libFilter(l)).map(a=>a.idx); });
+  return s;
+}
+function saveState(){
+  state.curLib = curLib;
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+}
+function layout(){ return state.layouts[curLib]; }
+function libAnime(){ const l = LIBS.find(x=>x.id===curLib); return ANIME.filter(libFilter(l)); }
+function sanitize(){
+  // 确保每个库的布局恰好包含该库全部番剧一次
+  LIBS.forEach(l=>{
+    const valid = new Set(ANIME.filter(libFilter(l)).map(a=>a.idx));
+    const lay = state.layouts[l.id] || (state.layouts[l.id]=blankLayout());
+    const seen = new Set();
+    ["pool",...TIERS.map(t=>t.id)].forEach(k=>{
+      lay[k] = (lay[k]||[]).filter(i=>valid.has(i) && !seen.has(i) && (seen.add(i),true));
+    });
+    ANIME.filter(libFilter(l)).forEach(a=>{ if(!seen.has(a.idx)) lay.pool.push(a.idx); });
+  });
+}
+/* SECTION: render */
+const boardEl = document.getElementById("board");
+const poolEl = document.getElementById("pool");
+const byIdx = {}; ANIME.forEach(a=>byIdx[a.idx]=a);
+function makeCard(a){
+  const card = document.createElement("div");
+  card.className = "card";
+  card.dataset.idx = a.idx;
+  card.setAttribute("role","button");
+  card.setAttribute("tabindex","0");
+  card.setAttribute("aria-label", a.title);
+  if(a.img){
+    const img = document.createElement("img");
+    img.className = "ph";
+    img.alt = a.title;
+    img.loading = "lazy";
+    img.draggable = false;
+    img.dataset.image = a.img;
+    img.src = img.dataset.image;
+    img.onerror = function(){
+      const fb = document.createElement("div");
+      fb.className = "fallback";
+      fb.textContent = a.title;
+      img.replaceWith(fb);
+    };
+    card.appendChild(img);
+  }else{
+    const fb = document.createElement("div");
+    fb.className = "fallback";
+    fb.textContent = a.title;
+    card.appendChild(fb);
+  }
+  const cap = document.createElement("div");
+  cap.className = "cap";
+  cap.textContent = a.title;
+  cap.title = a.title + (a.name_cn && a.name_cn!==a.title ? " / "+a.name_cn : "") + (a.date ? " ("+a.date+")" : "");
+  card.appendChild(cap);
+  const mv = document.createElement("button");
+  mv.className = "mv";
+  mv.type = "button";
+  mv.textContent = "⇪";
+  mv.setAttribute("aria-label","移动到档位");
+  mv.addEventListener("click", function(ev){ ev.stopPropagation(); selectCard(a.idx); openPicker(mv); });
+  card.appendChild(mv);
+  card.addEventListener("pointerdown", onCardPointerDown);
+  card.addEventListener("keydown", function(ev){
+    if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); selectCard(a.idx); openPicker(card); }
+  });
+  return card;
+}
+function render(){
+  const lay = layout();
+  boardEl.textContent = "";
+  TIERS.forEach(t=>{
+    const row = document.createElement("div");
+    row.className = "tier";
+    row.dataset.tier = t.id;
+    const label = document.createElement("div");
+    label.className = "tier-label";
+    label.textContent = t.name;
+    const sub = document.createElement("small");
+    sub.textContent = t.sub;
+    label.appendChild(sub);
+    row.appendChild(label);
+    const drop = document.createElement("div");
+    drop.className = "tier-drop";
+    drop.dataset.drop = t.id;
+    const ids = lay[t.id];
+    if(ids.length===0){
+      const em = document.createElement("span");
+      em.className = "tier-empty";
+      em.textContent = "把海报拖到这里";
+      drop.appendChild(em);
+    }else{
+      ids.forEach(i=>drop.appendChild(makeCard(byIdx[i])));
+    }
+    row.appendChild(drop);
+    boardEl.appendChild(row);
+  });
+  poolEl.textContent = "";
+  const poolIds = lay.pool.filter(i=>{
+    if(!searchTerm) return true;
+    const a = byIdx[i];
+    const s = searchTerm.toLowerCase();
+    return (a.title||"").toLowerCase().includes(s) || (a.name_cn||"").toLowerCase().includes(s) || (a.name||"").toLowerCase().includes(s);
+  });
+  if(lay.pool.length===0){
+    const em = document.createElement("span");
+    em.className = "tier-empty";
+    em.textContent = "🎉 全部排完！可导出排行图，或把海报拖回这里重新调整";
+    poolEl.appendChild(em);
+  }else if(poolIds.length===0){
+    const em = document.createElement("span");
+    em.className = "tier-empty";
+    em.textContent = "没有匹配「"+searchTerm+"」的番剧";
+    poolEl.appendChild(em);
+  }else{
+    poolIds.forEach(i=>poolEl.appendChild(makeCard(byIdx[i])));
+  }
+  // stats
+  const total = libAnime().length;
+  const done = total - lay.pool.length;
+  document.getElementById("st-total").textContent = total;
+  document.getElementById("st-done").textContent = done;
+  document.getElementById("st-left").textContent = lay.pool.length;
+  document.getElementById("st-bar").style.width = (total? Math.round(done/total*100):0) + "%";
+  // lib switch
+  const sw = document.getElementById("libswitch");
+  sw.textContent = "";
+  LIBS.forEach(l=>{
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = l.name + "（" + ANIME.filter(libFilter(l)).length + "）";
+    if(l.id===curLib) b.classList.add("on");
+    b.addEventListener("click", function(){
+      if(curLib!==l.id){ curLib=l.id; selIdx=null; closePicker(); saveState(); render(); }
+    });
+    sw.appendChild(b);
+  });
+  markSel();
+}
+function markSel(){
+  document.querySelectorAll(".card").forEach(c=>{
+    c.classList.toggle("sel", Number(c.dataset.idx)===selIdx);
+  });
+}
+/* SECTION: move logic */
+function removeFromAll(lay, idx){
+  ["pool",...TIERS.map(t=>t.id)].forEach(k=>{
+    const p = lay[k].indexOf(idx);
+    if(p>=0) lay[k].splice(p,1);
+  });
+}
+function moveCard(idx, targetKey, beforeIdx){
+  const lay = layout();
+  removeFromAll(lay, idx);
+  const arr = lay[targetKey];
+  let pos = arr.length;
+  if(beforeIdx!=null){
+    const p = arr.indexOf(beforeIdx);
+    if(p>=0) pos = p;
+  }
+  arr.splice(pos,0,idx);
+  saveState(); render();
+}
+function selectCard(idx){
+  selIdx = (selIdx===idx? null : idx);
+  markSel();
+}
+/* SECTION: picker */
+const pickerEl = document.getElementById("picker");
+function openPicker(anchor){
+  if(selIdx==null) return;
+  pickerEl.textContent = "";
+  const pt = document.createElement("div");
+  pt.className = "pt";
+  pt.textContent = "「"+byIdx[selIdx].title+"」移到：";
+  pickerEl.appendChild(pt);
+  TIERS.forEach(t=>{
+    const b = document.createElement("button");
+    b.type = "button";
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.style.background = t.color;
+    b.appendChild(dot);
+    b.appendChild(document.createTextNode(t.name+" · "+t.sub));
+    b.addEventListener("click", function(){
+      const idx = selIdx; selIdx=null; closePicker();
+      moveCard(idx, t.id, null);
+      toast("已移入「"+t.name+"」");
+    });
+    pickerEl.appendChild(b);
+  });
+  const bp = document.createElement("button");
+  bp.type = "button";
+  const dot2 = document.createElement("span");
+  dot2.className = "dot";
+  dot2.style.background = "#93a0b4";
+  bp.appendChild(dot2);
+  bp.appendChild(document.createTextNode("放回待排池"));
+  bp.addEventListener("click", function(){
+    const idx = selIdx; selIdx=null; closePicker();
+    moveCard(idx, "pool", null);
+  });
+  pickerEl.appendChild(bp);
+  pickerEl.classList.add("show");
+  const r = anchor.getBoundingClientRect();
+  const pw = pickerEl.offsetWidth, ph = pickerEl.offsetHeight;
+  let x = Math.min(Math.max(8, r.left), window.innerWidth - pw - 8);
+  let y = r.bottom + 6;
+  if(y + ph > window.innerHeight - 8) y = Math.max(8, r.top - ph - 6);
+  pickerEl.style.left = x + "px";
+  pickerEl.style.top = y + "px";
+}
+function closePicker(){ pickerEl.classList.remove("show"); }
+document.addEventListener("pointerdown", function(ev){
+  if(pickerEl.classList.contains("show") && !pickerEl.contains(ev.target) && !ev.target.closest(".mv")){
+    closePicker();
+  }
+});
+/* SECTION: drag */
+let ghostEl = null, indicatorEl = null, dragMoved = false, downPos = null, dragTarget = null;
+function onCardPointerDown(ev){
+  if(ev.target.closest(".mv")) return;
+  if(ev.button!=null && ev.button!==0) return;
+  const card = ev.currentTarget;
+  dragIdx = Number(card.dataset.idx);
+  dragMoved = false;
+  downPos = {x:ev.clientX, y:ev.clientY};
+  card.setPointerCapture && ev.pointerId!=null && card.setPointerCapture(ev.pointerId);
+  card.addEventListener("pointermove", onCardPointerMove);
+  card.addEventListener("pointerup", onCardPointerUp);
+  card.addEventListener("pointercancel", onCardPointerCancel);
+  card._card = card;
+}
+function startGhost(card, x, y){
+  ghostEl = card.cloneNode(true);
+  ghostEl.classList.add("ghost");
+  ghostEl.classList.remove("sel");
+  // clone 的 img 需要重新赋 src（dataset 已带）
+  const gi = ghostEl.querySelector("img");
+  if(gi && gi.dataset.image) gi.src = gi.dataset.image;
+  document.body.appendChild(ghostEl);
+  indicatorEl = document.createElement("div");
+  indicatorEl.className = "drop-indicator";
+  card.classList.add("dragging");
+  moveGhost(x,y);
+}
+function moveGhost(x,y){
+  if(ghostEl){ ghostEl.style.left = x+"px"; ghostEl.style.top = y+"px"; }
+}
+function onCardPointerMove(ev){
+  const card = ev.currentTarget;
+  if(!dragMoved){
+    if(Math.abs(ev.clientX-downPos.x)+Math.abs(ev.clientY-downPos.y) < 8) return;
+    dragMoved = true;
+    closePicker();
+    startGhost(card, ev.clientX, ev.clientY);
+  }
+  ev.preventDefault();
+  moveGhost(ev.clientX, ev.clientY);
+  updateDropTarget(ev.clientX, ev.clientY);
+}
+function zoneAt(x,y){
+  const el = document.elementFromPoint(x,y);
+  if(!el) return null;
+  return el.closest("[data-drop]");
+}
+function updateDropTarget(x,y){
+  document.querySelectorAll(".tier-drop.over,.pool.over").forEach(z=>z.classList.remove("over"));
+  if(indicatorEl && indicatorEl.parentNode) indicatorEl.parentNode.removeChild(indicatorEl);
+  const zone = zoneAt(x,y);
+  dragTarget = null;
+  if(!zone) return;
+  zone.classList.add("over");
+  const cards = [...zone.querySelectorAll(".card")].filter(c=>!c.classList.contains("dragging"));
+  let before = null;
+  for(const c of cards){
+    const r = c.getBoundingClientRect();
+    if(y < r.top + r.height*0.5 || (y <= r.bottom && x < r.left + r.width*0.5)){
+      before = c; break;
+    }
+  }
+  const em = zone.querySelector(".tier-empty");
+  if(em) em.style.display = "none";
+  if(before){ zone.insertBefore(indicatorEl, before); }
+  else{ zone.appendChild(indicatorEl); }
+  dragTarget = {key: zone.dataset.drop, beforeIdx: before? Number(before.dataset.idx): null};
+}
+function cleanupDrag(card){
+  card.classList.remove("dragging");
+  card.removeEventListener("pointermove", onCardPointerMove);
+  card.removeEventListener("pointerup", onCardPointerUp);
+  card.removeEventListener("pointercancel", onCardPointerCancel);
+  if(ghostEl){ ghostEl.remove(); ghostEl=null; }
+  if(indicatorEl && indicatorEl.parentNode) indicatorEl.parentNode.removeChild(indicatorEl);
+  document.querySelectorAll(".tier-drop.over,.pool.over").forEach(z=>z.classList.remove("over"));
+  document.querySelectorAll(".tier-empty").forEach(e=>e.style.display="");
+}
+function onCardPointerUp(ev){
+  const card = ev.currentTarget;
+  const wasDrag = dragMoved;
+  const tgt = dragTarget;
+  const idx = dragIdx;
+  cleanupDrag(card);
+  dragIdx = null; dragTarget = null;
+  if(!wasDrag){
+    selectCard(idx);
+    return;
+  }
+  if(tgt){
+    moveCard(idx, tgt.key, tgt.beforeIdx);
+    if(tgt.key!=="pool"){
+      const t = TIERS.find(t=>t.id===tgt.key);
+      toast("「"+byIdx[idx].title+"」→ "+t.name);
+    }
+  }else{
+    render();
+  }
+}
+function onCardPointerCancel(ev){
+  cleanupDrag(ev.currentTarget);
+  dragIdx = null; dragTarget = null;
+  render();
+}
+/* SECTION: toolbar */
+document.getElementById("search").addEventListener("input", function(ev){
+  searchTerm = ev.target.value.trim();
+  render();
+});
+document.getElementById("btn-shuffle").addEventListener("click", function(){
+  const lay = layout();
+  for(let i=lay.pool.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [lay.pool[i],lay.pool[j]]=[lay.pool[j],lay.pool[i]];
+  }
+  saveState(); render();
+  toast("待排池已随机打乱");
+});
+let modalCb = null;
+function confirmModal(title, text, cb){
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-text").textContent = text;
+  modalCb = cb;
+  document.getElementById("mask").classList.add("show");
+}
+document.getElementById("modal-cancel").addEventListener("click", function(){
+  document.getElementById("mask").classList.remove("show"); modalCb=null;
+});
+document.getElementById("modal-ok").addEventListener("click", function(){
+  document.getElementById("mask").classList.remove("show");
+  if(modalCb){ const f=modalCb; modalCb=null; f(); }
+});
+document.getElementById("btn-reset").addEventListener("click", function(){
+  const lib = LIBS.find(l=>l.id===curLib);
+  confirmModal("重置本库排行", "将「"+lib.name+"」的所有海报放回待排池，此操作只影响当前库。确定重置吗？", function(){
+    state.layouts[curLib] = blankLayout();
+    state.layouts[curLib].pool = libAnime().map(a=>a.idx);
+    selIdx=null; saveState(); render();
+    toast("已重置「"+lib.name+"」");
+  });
+});
+/* SECTION: export */
+let exportTainted = false;
+function loadImg(src){
+  return new Promise(res=>{
+    if(!src){ res(null); return; }
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = ()=>res(im);
+    im.onerror = function(){
+      // 图站未开放 CORS 时退化为普通加载：能画进图，但导出可能被浏览器拦截
+      const im2 = new Image();
+      im2.onload = ()=>{ exportTainted = true; res(im2); };
+      im2.onerror = ()=>res(null);
+      im2.src = src;
+    };
+    im.src = src;
+  });
+}
+document.getElementById("btn-export").addEventListener("click", async function(){
+  const lay = layout();
+  const lib = LIBS.find(l=>l.id===curLib);
+  toast("正在生成排行图…");
+  const CW=96, CH=170, GAP=10, PAD=16, LABELW=120;
+  const perRow = Math.max(1, Math.floor((1200-LABELW-PAD*2+GAP)/(CW+GAP)));
+  const rowsH = TIERS.map(t=>{
+    const n = lay[t.id].length;
+    const rows = Math.max(1, Math.ceil(n/perRow));
+    return Math.max(120, rows*(CH+GAP)-GAP+PAD*2);
+  });
+  const W = 1200, HEAD = 96, FOOT = 44;
+  const H = HEAD + rowsH.reduce((a,b)=>a+b+8,0) + FOOT;
+  const cv = document.createElement("canvas");
+  cv.width = W*2; cv.height = H*2;
+  const ctx = cv.getContext("2d");
+  ctx.scale(2,2);
+  ctx.fillStyle = "#0e1116"; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = "#e8edf4";
+  ctx.font = "800 30px 'PingFang SC','Microsoft YaHei',sans-serif";
+  ctx.fillText("从夯到拉 · 2026番剧排行", PAD, 44);
+  ctx.font = "400 15px 'PingFang SC','Microsoft YaHei',sans-serif";
+  ctx.fillStyle = "#93a0b4";
+  const done = libAnime().length - lay.pool.length;
+  ctx.fillText(lib.name+" · 已排 "+done+" / "+libAnime().length+" 部 · "+new Date().toLocaleDateString("zh-CN"), PAD, 72);
+  let y = HEAD;
+  for(let ti=0; ti<TIERS.length; ti++){
+    const t = TIERS[ti];
+    const h = rowsH[ti];
+    ctx.fillStyle = "#171c24";
+    roundRect(ctx, PAD-4, y, W-PAD*2+8, h, 12); ctx.fill();
+    ctx.fillStyle = t.color;
+    roundRect(ctx, PAD-4, y, LABELW-16, h, 12); ctx.fill();
+    ctx.fillStyle = "#0d1117";
+    ctx.font = "800 24px 'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(t.name, PAD-4+(LABELW-16)/2, y+h/2-2);
+    ctx.font = "600 11px 'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.fillText(t.sub, PAD-4+(LABELW-16)/2, y+h/2+18);
+    ctx.textAlign = "left";
+    const ids = lay[t.id];
+    if(ids.length===0){
+      ctx.fillStyle = "#55617a";
+      ctx.font = "400 14px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText("（空）", LABELW+PAD, y+h/2+5);
+    }
+    for(let i=0;i<ids.length;i++){
+      const a = byIdx[ids[i]];
+      const cx = LABELW+PAD + (i%perRow)*(CW+GAP);
+      const cy = y+PAD + Math.floor(i/perRow)*(CH+GAP);
+      const im = await loadImg(a.img);
+      if(im){
+        ctx.save();
+        roundRect(ctx, cx, cy, CW, 144, 8); ctx.clip();
+        // cover 裁切
+        const ar = im.width/im.height, tar = CW/144;
+        let sw=im.width, sh=im.height, sx=0, sy=0;
+        if(ar>tar){ sw=im.height*tar; sx=(im.width-sw)/2; }
+        else{ sh=im.width/tar; sy=(im.height-sh)/2; }
+        try{ ctx.drawImage(im, sx, sy, sw, sh, cx, cy, CW, 144); }catch(e){}
+        ctx.restore();
+      }else{
+        ctx.fillStyle = "#232b38";
+        roundRect(ctx, cx, cy, CW, 144, 8); ctx.fill();
+      }
+      ctx.fillStyle = "#e8edf4";
+      ctx.font = "400 11px 'PingFang SC','Microsoft YaHei',sans-serif";
+      const name = a.title.length>9 ? a.title.slice(0,9)+"…" : a.title;
+      ctx.fillText(name, cx+2, cy+160, CW-4);
+    }
+    y += h+8;
+  }
+  ctx.fillStyle = "#55617a";
+  ctx.font = "400 12px 'PingFang SC','Microsoft YaHei',sans-serif";
+  ctx.fillText("海报来源：Bangumi 番组计划 (bangumi.tv)", PAD, H-16);
+  try{
+  cv.toBlob(function(blob){
+    if(!blob){ toast("导出失败，请重试"); return; }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "从夯到拉2026-" + lib.name + ".png";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 5000);
+    toast("排行图已导出");
+  }, "image/png");
+  }catch(e){
+    toast("导出被浏览器拦截：海报图站未开放跨域读取，可用系统截图保存排行");
+  }
+});
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+/* SECTION: toast */
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("show"), 2200);
+}
+/* SECTION: init */
+sanitize();
+saveState();
+render();
+</script>
+</body>
+</html>
